@@ -1,0 +1,234 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidCycleId(cycleId) {
+      return cycleId is string && cycleId.size() >= 6 && cycleId.size() <= 24 && cycleId.matches('^week_[0-9]+$');
+    }
+
+    function isValidUidDirKey(uidKey) {
+      return uidKey is string && uidKey.size() >= 1 && uidKey.size() <= 16 && uidKey.matches('^[A-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidAvatar(avatarId) {
+      return avatarId in ['crown', 'knight', 'wolf', 'phoenix', 'tiger', 'shield', 'fox', 'owl', 'panda', 'bolt', 'emerald', 'robot'];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'username', 'avatarId', 'wins', 'losses', 'gamesPlayed', 'coins', 'xp', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'username', 'avatarId', 'wins', 'losses', 'gamesPlayed', 'coins', 'xp', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.username is string
+        && data.username.size() >= 2
+        && data.username.size() <= 18
+        && data.avatarId is string
+        && isValidAvatar(data.avatarId)
+        && data.wins is int && data.wins >= 0 && data.wins <= 1000000
+        && data.losses is int && data.losses >= 0 && data.losses <= 1000000
+        && data.gamesPlayed is int && data.gamesPlayed >= 0 && data.gamesPlayed <= 2000000
+        && data.gamesPlayed == data.wins + data.losses
+        && data.coins is int && data.coins >= 0 && data.coins <= 100000000
+        && data.xp is int && data.xp >= 0 && data.xp <= 100000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMatchRecord(data, userId, matchId) {
+      return data.keys().hasAll(['id', 'userId', 'mode', 'result', 'rank', 'playerCount', 'coinsEarned', 'xpEarned', 'createdAt'])
+        && data.keys().hasOnly(['id', 'userId', 'mode', 'result', 'rank', 'playerCount', 'coinsEarned', 'xpEarned', 'createdAt'])
+        && isValidId(data.id)
+        && data.id == matchId
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.mode in ['pass_play', 'vs_bot', 'online']
+        && data.result in ['win', 'loss']
+        && data.rank is int && data.rank >= 1 && data.rank <= 4
+        && data.playerCount is int && data.playerCount >= 2 && data.playerCount <= 4
+        && data.coinsEarned is int && data.coinsEarned >= 0 && data.coinsEarned <= 1000
+        && data.xpEarned is int && data.xpEarned >= 0 && data.xpEarned <= 1000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data, cycleId, userId) {
+      return data.keys().hasAll(['uid', 'cycleId', 'username', 'avatarId', 'coinsEarned', 'coinsBalance', 'playtimeSec', 'wins', 'losses', 'gamesPlayed', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'cycleId', 'username', 'avatarId', 'coinsEarned', 'coinsBalance', 'playtimeSec', 'wins', 'losses', 'gamesPlayed', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && isValidCycleId(data.cycleId)
+        && data.cycleId == cycleId
+        && data.username is string
+        && data.username.size() >= 2
+        && data.username.size() <= 18
+        && data.avatarId is string
+        && isValidAvatar(data.avatarId)
+        && data.coinsEarned is int && data.coinsEarned >= 0 && data.coinsEarned <= 100000000
+        && data.coinsBalance is int && data.coinsBalance >= 0 && data.coinsBalance <= 100000000
+        && data.playtimeSec is int && data.playtimeSec >= 0 && data.playtimeSec <= 604800
+        && data.wins is int && data.wins >= 0 && data.wins <= 100000
+        && data.losses is int && data.losses >= 0 && data.losses <= 100000
+        && data.gamesPlayed is int && data.gamesPlayed >= 0 && data.gamesPlayed <= 200000
+        && data.gamesPlayed == data.wins + data.losses
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPublicFrame(frameId) {
+      return frameId in ['ring_basic', 'ring_silver', 'ring_emerald', 'ring_gold', 'ring_neon'];
+    }
+
+    function isValidPublicBanner(bannerId) {
+      return bannerId in ['banner_slate', 'banner_ocean', 'banner_sunset', 'banner_royal_gold'];
+    }
+
+    function isValidUidDirectory(data, uidKey) {
+      return data.keys().hasAll(['playerUid', 'ownerId', 'username', 'avatarId', 'frameId', 'bannerId', 'role', 'cycleId', 'weeklyCoins', 'weeklyPlaytimeSec', 'weeklyWins', 'weeklyLosses', 'updatedAt'])
+        && data.keys().hasOnly(['playerUid', 'ownerId', 'username', 'avatarId', 'frameId', 'bannerId', 'role', 'cycleId', 'weeklyCoins', 'weeklyPlaytimeSec', 'weeklyWins', 'weeklyLosses', 'updatedAt'])
+        && isValidUidDirKey(data.playerUid)
+        && data.playerUid == uidKey
+        && isValidId(data.ownerId)
+        && data.username is string
+        && data.username.size() >= 2
+        && data.username.size() <= 18
+        && data.avatarId is string
+        && isValidAvatar(data.avatarId)
+        && data.frameId is string
+        && isValidPublicFrame(data.frameId)
+        && data.bannerId is string
+        && isValidPublicBanner(data.bannerId)
+        && data.role == 'player'
+        && isValidCycleId(data.cycleId)
+        && data.weeklyCoins is int && data.weeklyCoins >= 0 && data.weeklyCoins <= 100000000
+        && data.weeklyPlaytimeSec is int && data.weeklyPlaytimeSec >= 0 && data.weeklyPlaytimeSec <= 604800
+        && data.weeklyWins is int && data.weeklyWins >= 0 && data.weeklyWins <= 100000
+        && data.weeklyLosses is int && data.weeklyLosses >= 0 && data.weeklyLosses <= 100000
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['username', 'avatarId', 'updatedAt'])
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['wins', 'losses', 'gamesPlayed', 'coins', 'xp', 'updatedAt'])
+            && incoming().gamesPlayed == existing().gamesPlayed + 1
+            && incoming().coins >= existing().coins
+            && incoming().coins <= existing().coins + 500
+            && incoming().xp >= existing().xp
+            && incoming().xp <= existing().xp + 500
+          )
+        );
+
+      allow delete: if false;
+
+      match /matches/{matchId} {
+        allow get: if isValidId(userId) && isValidId(matchId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(matchId)
+          && isOwner(userId)
+          && isValidMatchRecord(incoming(), userId, matchId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow update, delete: if false;
+      }
+    }
+
+    match /leaderboards/{cycleId}/players/{userId} {
+      allow get: if isValidCycleId(cycleId) && isValidId(userId) && isVerifiedUser();
+      allow list: if isVerifiedUser()
+        && isValidCycleId(cycleId)
+        && resource.data.cycleId == cycleId
+        && resource.data.gamesPlayed >= 0;
+
+      allow create: if isValidCycleId(cycleId)
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidLeaderboardEntry(incoming(), cycleId, userId)
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidCycleId(cycleId)
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidLeaderboardEntry(incoming(), cycleId, userId)
+        && incoming().uid == existing().uid
+        && incoming().cycleId == existing().cycleId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['username', 'avatarId', 'coinsEarned', 'coinsBalance', 'playtimeSec', 'wins', 'losses', 'gamesPlayed', 'updatedAt'])
+        && incoming().coinsEarned >= existing().coinsEarned
+        && incoming().wins >= existing().wins
+        && incoming().losses >= existing().losses
+        && incoming().playtimeSec >= existing().playtimeSec;
+
+      allow delete: if false;
+    }
+
+    match /uid_directory/{uidKey} {
+      allow get: if isVerifiedUser() && isValidUidDirKey(uidKey);
+      allow list: if isVerifiedUser() && resource.data.role == 'player';
+
+      allow create: if isVerifiedUser()
+        && isValidUidDirKey(uidKey)
+        && isValidUidDirectory(incoming(), uidKey)
+        && incoming().ownerId == request.auth.uid
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidUidDirKey(uidKey)
+        && isValidUidDirectory(incoming(), uidKey)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().playerUid == existing().playerUid
+        && incoming().role == existing().role
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['username', 'avatarId', 'frameId', 'bannerId', 'cycleId', 'weeklyCoins', 'weeklyPlaytimeSec', 'weeklyWins', 'weeklyLosses', 'updatedAt']);
+
+      allow delete: if isVerifiedUser()
+        && isValidUidDirKey(uidKey)
+        && existing().ownerId == request.auth.uid;
+    }
+  }
+}

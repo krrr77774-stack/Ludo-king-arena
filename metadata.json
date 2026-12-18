@@ -1,0 +1,6 @@
+{
+  "name": "Ludo Arena",
+  "description": "Mobile-first multiplayer Ludo game featuring Pass & Play, smart AI bots, private room codes, and WebRTC voice chat.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

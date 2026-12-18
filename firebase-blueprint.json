@@ -1,0 +1,236 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Cloud-synced player profile, stats, coins, and XP for Ludo Arena.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the profile owner."
+        },
+        "username": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 18,
+          "description": "Player display username."
+        },
+        "avatarId": {
+          "type": "string",
+          "enum": ["crown", "knight", "wolf", "phoenix", "tiger", "shield", "fox", "owl", "panda", "bolt", "emerald", "robot"],
+          "description": "Selected avatar identifier."
+        },
+        "wins": {
+          "type": "integer",
+          "description": "Total matches won."
+        },
+        "losses": {
+          "type": "integer",
+          "description": "Total matches lost."
+        },
+        "gamesPlayed": {
+          "type": "integer",
+          "description": "Total completed matches."
+        },
+        "coins": {
+          "type": "integer",
+          "description": "Earned virtual coins."
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Earned experience points."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last profile update."
+        }
+      },
+      "required": ["uid", "username", "avatarId", "wins", "losses", "gamesPlayed", "coins", "xp", "createdAt", "updatedAt"]
+    },
+    "MatchRecord": {
+      "title": "MatchRecord",
+      "description": "Completed match summary belonging to a user's profile.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["pass_play", "vs_bot", "online"]
+        },
+        "result": {
+          "type": "string",
+          "enum": ["win", "loss"]
+        },
+        "rank": {
+          "type": "integer"
+        },
+        "playerCount": {
+          "type": "integer"
+        },
+        "coinsEarned": {
+          "type": "integer"
+        },
+        "xpEarned": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "mode", "result", "rank", "playerCount", "coinsEarned", "xpEarned", "createdAt"]
+    },
+    "WeeklyLeaderboardEntry": {
+      "title": "WeeklyLeaderboardEntry",
+      "description": "Public non-PII 7-day rotating leaderboard entry for a real competitive player.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "cycleId": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 24,
+          "pattern": "^week_[0-9]+$"
+        },
+        "username": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 18
+        },
+        "avatarId": {
+          "type": "string",
+          "enum": ["crown", "knight", "wolf", "phoenix", "tiger", "shield", "fox", "owl", "panda", "bolt", "emerald", "robot"]
+        },
+        "coinsEarned": {
+          "type": "integer"
+        },
+        "coinsBalance": {
+          "type": "integer"
+        },
+        "playtimeSec": {
+          "type": "integer"
+        },
+        "wins": {
+          "type": "integer"
+        },
+        "losses": {
+          "type": "integer"
+        },
+        "gamesPlayed": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "cycleId", "username", "avatarId", "coinsEarned", "coinsBalance", "playtimeSec", "wins", "losses", "gamesPlayed", "updatedAt"]
+    },
+    "PublicPlayerDirectory": {
+      "title": "PublicPlayerDirectory",
+      "description": "Public non-PII player card indexed by playerUid for cross-device UID search. Never stores email addresses.",
+      "type": "object",
+      "properties": {
+        "playerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16,
+          "pattern": "^[A-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 18
+        },
+        "avatarId": {
+          "type": "string",
+          "enum": ["crown", "knight", "wolf", "phoenix", "tiger", "shield", "fox", "owl", "panda", "bolt", "emerald", "robot"]
+        },
+        "frameId": {
+          "type": "string",
+          "enum": ["ring_basic", "ring_silver", "ring_emerald", "ring_gold", "ring_neon"]
+        },
+        "bannerId": {
+          "type": "string",
+          "enum": ["banner_slate", "banner_ocean", "banner_sunset", "banner_royal_gold"]
+        },
+        "role": {
+          "type": "string",
+          "enum": ["player"]
+        },
+        "cycleId": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 24,
+          "pattern": "^week_[0-9]+$"
+        },
+        "weeklyCoins": {
+          "type": "integer"
+        },
+        "weeklyPlaytimeSec": {
+          "type": "integer"
+        },
+        "weeklyWins": {
+          "type": "integer"
+        },
+        "weeklyLosses": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["playerUid", "ownerId", "username", "avatarId", "frameId", "bannerId", "role", "cycleId", "weeklyCoins", "weeklyPlaytimeSec", "weeklyWins", "weeklyLosses", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-scoped cloud profile storing non-PII game stats, avatar, coins, and XP."
+    },
+    "/users/{userId}/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchRecord" },
+      "description": "Owner-scoped match history subcollection."
+    },
+    "/leaderboards/{cycleId}/players/{userId}": {
+      "schema": { "$ref": "#/entities/WeeklyLeaderboardEntry" },
+      "description": "7-day rotating leaderboard entries containing public display name, avatar, and weekly stats with zero PII."
+    },
+    "/uid_directory/{uidKey}": {
+      "schema": { "$ref": "#/entities/PublicPlayerDirectory" },
+      "description": "Non-PII public UID directory indexed by playerUid for player lookup without exposing emails."
+    }
+  }
+}
